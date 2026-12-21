@@ -1,0 +1,44 @@
+# WebKam Studio configuration - copy to webkam-studio.toml and adjust.
+# Keys are the long command-line options (dashes or underscores). Top-level keys apply to every
+# subcommand; [run], [capture-bg], [snapshot] only to that one. Command-line options always win.
+# The tray app's "Write to config..." writes the live settings back into this file.
+
+# --- background ---
+# replace = "~/Pictures/office.jpg"  # image, video, animated GIF/WebP, "#rrggbb" or "blur"
+image_blur = 1.5                     # soften the replacement image (0 = off, 2 subtle, 8 strong)
+# time_backgrounds = ["07:00=~/Pictures/morning.jpg", "18:00=~/Pictures/evening.mp4"]
+
+# --- camera ---
+input = "pipewire"                   # the camera's PipeWire node (MJPEG, full resolution); or "v4l2"
+# device = "/dev/video0"             # only for input = "v4l2"
+# width = 1280
+# height = 720
+# Lock exposure and white balance (run "webkam_studio.py calibrate" to find values):
+# camera_controls = "auto_exposure=1,exposure_time_absolute=300,white_balance_automatic=0,white_balance_temperature=5000"
+
+# --- person detection (see README "Models") ---
+model = "rvm"                        # rvm (best, GPU via ncnn/Vulkan) | pphumanseg | landscape | square | pphumanseg-v1
+segmenter = "ml"                     # ml (AI alone) | hybrid (AI + empty-desk plates) | plate
+veto = "off"                         # multiclass = a second model against office chairs (hybrid only)
+
+# --- light (optional, Logitech Litra Glow/Beam via lcli from the litra-driver project) ---
+# light = "/usr/local/bin/lcli"
+
+# --- effects ---
+center_stage = true
+gestures = false
+low_light = "auto"
+soft_focus = 0.0
+mute_indicator = "top-left"
+# mute_sources = ["my_headset_mic"]  # besides the default microphone
+
+# --- presenting ---
+# lower_third_name = "Your Name"     # default: the full name of your user account
+# lower_third_title = "Your title"
+lower_third_auto = true
+lower_third_always = false
+brb_text = "Be right back"
+switch_text = "One moment, please"
+
+[run]
+# v4l2_out = "/dev/video10"          # instead of PipeWire: needs v4l2loopback, see README

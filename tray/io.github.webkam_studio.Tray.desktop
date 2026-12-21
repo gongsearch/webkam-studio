@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=WebKam Studio Tray
+Comment=Live-tune the WebKam Studio virtual camera (background, models, detection)
+Exec=webkam-studio-tray
+Icon=webkam-studio-tray
+Categories=AudioVideo;Video;
+X-KDE-autostart-phase=2

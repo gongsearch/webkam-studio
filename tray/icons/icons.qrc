@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>webkam-studio-tray.svg</file>
+        <file>webkam-studio-tray-idle.svg</file>
+    </qresource>
+</RCC>

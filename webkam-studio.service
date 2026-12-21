@@ -1,0 +1,14 @@
+[Unit]
+Description=WebKam Studio virtual camera (background replacement)
+After=pipewire.service wireplumber.service
+Wants=pipewire.service
+
+[Service]
+ExecStart=%h/webkam-studio/.venv/bin/python %h/webkam-studio/webkam_studio.py run
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=5
+
+[Install]
+WantedBy=default.target

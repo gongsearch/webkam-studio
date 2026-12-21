@@ -1,0 +1,13 @@
+# system packages: see README "Requirements" (python-gobject, GStreamer with the PipeWire plugin, numpy)
+opencv-contrib-python-headless>=4.8
+# optional: the multiclass veto model (keeps the office chair out of the mask)
+ai-edge-litert
+
+# optional: hand gestures for reactions (gestures = true); install without its extra deps:
+#   .venv/bin/pip install --no-deps mediapipe absl-py matplotlib
+# effects (emoji) and animated GIF/WebP backgrounds
+pillow
+
+# Robust Video Matting (model = "rvm"): onnxruntime for the CPU path, ncnn for the Vulkan GPU path
+onnxruntime
+ncnn

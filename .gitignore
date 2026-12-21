@@ -1,0 +1,33 @@
+# local setup
+.venv/
+__pycache__/
+*.pyc
+pwcam-out
+tray/build/
+tray/compile_commands.json
+
+# your settings and scenes (copy webkam-studio.toml.example to start)
+webkam-studio.toml
+webkam-studio.toml.bak-*
+*.tmp
+scenes.toml
+
+# pictures and recordings of your room: plates, sweeps, training clips, learned plates
+backgrounds/*
+!backgrounds/.gitkeep
+snapshot/
+
+# your own background images in the project folder
+/*.jpg
+/*.jpeg
+/*.png
+/*.webp
+/*.gif
+/*.mp4
+/*.webm
+
+# models downloaded on first use, or made from your own footage
+models/*
+!models/pphumansegv2_portrait_256x144.onnx
+!models/rvm_mobilenetv3_512x288.ncnn.param
+!models/rvm_mobilenetv3_512x288.ncnn.bin
