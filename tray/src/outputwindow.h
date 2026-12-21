@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The output window: WebKam Studio's presenter picture (or the camera picture) in a normal window,
 // to be chosen in an app's screen sharing. While it is open the camera sends the normal picture.
 #pragma once

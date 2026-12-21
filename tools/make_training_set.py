@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Turn recorded clips into a labelled training set for fine-tuning PP-HumanSeg (step 1 of 2).
 
 Runs in WebKam Studio's own environment, because WebKam Studio's hybrid pipeline is the "teacher":

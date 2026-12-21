@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Convert PaddleSeg's PP-HumanSeg v2 portrait model (Apache-2.0) to ONNX for WebKam Studio.
 
 PaddleSeg publishes the model only in Paddle's own format, and paddle2onnx cannot convert its

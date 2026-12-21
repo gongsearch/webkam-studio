@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Reactions and effects: names as the service knows them, labels, emoji icons.
 #pragma once
 

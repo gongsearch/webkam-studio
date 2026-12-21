@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Screen capture for the presenter overlay, via the XDG desktop portal (ScreenCast).
 
 The first start shows KDE's "share your screen" dialog (a screen or a window); the choice is

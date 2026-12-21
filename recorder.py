@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Short recordings (like Loom): the camera picture or the output window, plus the microphone,
 into an MP4. The H.264 encoding runs on the GPU (VA-API) when it can, so a recording costs little
 CPU. The file is fragmented MP4: even if WebKam Studio stops abruptly, what was recorded plays.

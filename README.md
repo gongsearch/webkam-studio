@@ -42,11 +42,12 @@ webcam ─► PipeWire camera node (MJPEG) ─► person detection (AI, optional
 
 On Arch / CachyOS:
 ```bash
-sudo pacman -S python python-gobject python-numpy gstreamer gst-plugins-base gst-plugins-good \
-    gst-plugins-bad gst-plugin-pipewire gst-plugin-va gst-libav libpipewire pipewire-pulse \
-    noto-fonts noto-fonts-emoji xdg-user-dirs
-# for the tray app
-sudo pacman -S cmake extra-cmake-modules qt6-base kstatusnotifieritem kglobalaccel
+sudo pacman -S base-devel python python-gobject python-numpy gstreamer gst-plugins-base \
+    gst-plugins-good gst-plugins-bad gst-plugin-pipewire gst-plugin-va gst-libav libpipewire \
+    pipewire-pulse noto-fonts noto-fonts-emoji xdg-user-dirs
+# for the tray app (qt6-svg draws its icons, ffmpegthumbnailer makes the video thumbnails)
+sudo pacman -S cmake extra-cmake-modules qt6-base qt6-svg kstatusnotifieritem kglobalaccel \
+    ffmpegthumbnailer
 ```
 
 ## Installation
@@ -56,6 +57,7 @@ git clone https://github.com/<you>/webkam-studio ~/webkam-studio
 cd ~/webkam-studio
 python -m venv --system-site-packages .venv      # system-site for python-gobject (GStreamer)
 .venv/bin/pip install -r requirements.txt
+# optional: the chair filter and hand gestures - see requirements-optional.txt
 # the virtual-camera helper (offers every resolution to the apps)
 cc -O2 -o pwcam-out pwcam-out.c $(pkg-config --cflags --libs libpipewire-0.3)
 cp webkam-studio.toml.example webkam-studio.toml   # then adjust it
@@ -216,8 +218,8 @@ default):
   room, other image..., solid colour...; right-click takes any but the current one out of the
   list - images of the WebKam Studio folder are only hidden, using one again brings it back), image
   and room blur, AI model, chair filter on/off and its
-  threshold, the detection sliders (advanced ones behind a checkbox), in three tabs
-  (Background, Effects, Person detection); the Effects tab has the reactions, gestures, Center
+  threshold, the detection sliders (advanced ones behind a checkbox), in five tabs
+  (Background, Effects, Presenting, Scenes, Person detection); the Effects tab has the reactions, gestures, Center
   Stage, portrait look and studio light (see [Effects](#effects)). Changes apply at once.
   *Turn the camera on for the preview* (on by default): while the window is open the tray counts
   as a viewer (D-Bus `Watch`, renewed every second), so camera and light run as in a call even
@@ -235,8 +237,23 @@ cmake -S tray -B tray/build -DCMAKE_INSTALL_PREFIX=$HOME/.local && cmake --build
 cmake --install tray/build      # ~/.local/bin/webkam-studio-tray
 ```
 
-D-Bus methods (JSON strings): `GetState`, `Set '{"temporal": 0.6}'`, `Reload`, `Watch <seconds>`, `React <name>`, `Save 'true'`
-(dry run) / `Save 'false'`, `GetPreview <width> <view>` (JPEG). Example:
+D-Bus methods (arguments and results are JSON strings, unless noted):
+
+| Method | What it does |
+|---|---|
+| `GetState` | settings, status, defaults, scenes, recent errors |
+| `Set '{"temporal": 0.6}'` | change settings live (checked; refused values give a D-Bus error) |
+| `Reload` | back to the values in `webkam-studio.toml` |
+| `Save 'true'` / `Save 'false'` | dry run (list the changes) / write them into `webkam-studio.toml` |
+| `Watch <seconds>` (double) | count as a viewer for that long: camera and light run |
+| `GetPreview <width> <view>` (int, string) | a JPEG of the current picture (`composite`, `mask`, `diff`, `plate`, `split`) |
+| `React <name>` | play a reaction (hearts, confetti, ...) |
+| `SaveScene '{"name": "Work", "apps": ["zoom"]}'` | the current look becomes a scene |
+| `ApplyScene <name>` / `DeleteScene <name>` | switch to / remove a scene |
+| `ChooseScreen` | pick the screen or window for the presenter overlay (portal dialog) |
+| `Record <start\|stop\|toggle>` | short MP4 recordings into your Videos folder |
+
+Example:
 `gdbus call --session --dest io.github.webkam_studio --object-path /io/github/webkam_studio --method io.github.webkam_studio.Control.Set '{"image_blur": 3}'`
 
 ## Moving backgrounds (videos, animated images)
@@ -569,8 +586,11 @@ Measured here (hybrid): segmentation about 18 ms per frame (p99 23 ms); a steady
 
 ## License
 
+Copyright © 2026 The WebKam Studio authors.
+
 WebKam Studio is free software under the **GNU General Public License v3.0 or later** (see
-[LICENSE](LICENSE)).
+[LICENSE](LICENSE)); every source file carries an `SPDX-License-Identifier: GPL-3.0-or-later`
+header.
 
 Models in `models/` and the ones downloaded on first use keep their own licences:
 

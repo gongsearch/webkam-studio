@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """
 WebKam Studio - a PipeWire virtual camera that replaces the background.
 

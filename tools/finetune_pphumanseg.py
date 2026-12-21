@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Fine-tune PP-HumanSeg v2 on your own room and chair (step 2 of 2).
 
 Needs PyTorch (CPU is enough: the model is small) in a separate Python 3.12 environment:

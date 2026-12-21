@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Is the microphone muted? Follows the PipeWire (Pulse) default source - what KDE's mic-mute key
 and the volume applet mute - plus optional extra sources (e.g. the headset's own mic). Event
 driven: `pactl subscribe` reports changes, nothing is polled. Mutes inside an app (the mute

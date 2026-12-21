@@ -1,0 +1,9 @@
+# Optional extras - install what you want to use:
+#   .venv/bin/pip install -r requirements-optional.txt
+#
+# the chair filter (veto = "multiclass": a second model that keeps an office chair out of the mask)
+ai-edge-litert
+#
+# hand gestures for reactions (gestures = true) need MediaPipe; install it without its extra
+# dependencies (they would pull in a second OpenCV):
+#   .venv/bin/pip install --no-deps mediapipe absl-py matplotlib

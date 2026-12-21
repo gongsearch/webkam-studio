@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 /*
  * pwcam-out - a PipeWire camera node (Video/Source) fed with frames on stdin.
  *

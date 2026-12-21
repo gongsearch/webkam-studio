@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Things WebKam Studio does on its own:
 
 * Posture: standing or sitting at the height-adjustable desk. The camera sits on the desk, so

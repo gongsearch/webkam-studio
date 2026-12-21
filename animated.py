@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Moving backgrounds for WebKam Studio: videos and animated images (GIF, WebP, APNG).
 
 Both play on a clock that only runs while frames are asked for, so the background pauses while

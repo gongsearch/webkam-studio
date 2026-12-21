@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // The tuning window: live preview, background, person detection, write to config.
 #pragma once
 

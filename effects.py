@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """WebKam Studio effects: reactions, studio light, Center Stage and the portrait look.
 
 * Reactions are short animations (hearts, balloons, confetti, fireworks, rain, thumbs, laser

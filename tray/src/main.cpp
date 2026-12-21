@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // WebKam Studio Tray: live tuning of the WebKam Studio virtual camera (talks to the service over D-Bus).
 #include "backgrounds.h"
 #include "client.h"

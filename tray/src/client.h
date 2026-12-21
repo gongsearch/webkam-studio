@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // D-Bus client for the WebKam Studio service (io.github.webkam_studio.Control, see webkam_studio.py ControlServer).
 #pragma once
 

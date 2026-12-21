@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """WebKam Studio studio features, used by effects.Effects.compose():
 
 * blend_in(): light wrap + colour match - the background's light spills a little over your

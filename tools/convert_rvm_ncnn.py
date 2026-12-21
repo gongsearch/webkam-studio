@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Convert Robust Video Matting (MobileNetV3, ONNX) to ncnn for the Vulkan GPU path.
 
 The ONNX model has a dynamic size and a `downsample_ratio` input; ncnn wants a static graph.

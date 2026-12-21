@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 The WebKam Studio authors
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Background choices: history of the backgrounds in use, the list the picker shows, thumbnails.
 #pragma once
 
