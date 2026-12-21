@@ -745,15 +745,19 @@ class RVMNet:
             self.reset()
         self.last = now
         x = cv2.resize(bgr, self.size, interpolation=cv2.INTER_AREA)
-        x = cv2.cvtColor(x, cv2.COLOR_BGR2RGB).astype(np.float32).transpose(2, 0, 1) * (1 / 255)
         if self.gpu:
+            # colour order, planes and scaling in one native pass (the same values as below);
+            # (the recurrent states are copied out on purpose: ncnn reuses the output Mats' memory)
+            m = self.ncnn.Mat.from_pixels(x, self.ncnn.Mat.PixelType.PIXEL_BGR2RGB, self.size[0], self.size[1])
+            m.substract_mean_normalize([], [1 / 255] * 3)
             ex = self.net.create_extractor()
-            ex.input("in0", self.ncnn.Mat(np.ascontiguousarray(x)))
+            ex.input("in0", m)
             for k in range(4):
                 ex.input(f"in{k + 1}", self.ncnn.Mat(self.rec[k]))
             pha = np.array(ex.extract("out1")[1]).reshape(self.size[1], self.size[0])
             self.rec = [np.array(ex.extract(f"out{k + 2}")[1]) for k in range(4)]
         else:
+            x = cv2.cvtColor(x, cv2.COLOR_BGR2RGB).astype(np.float32).transpose(2, 0, 1) * (1 / 255)
             _, p, *self.rec = self.sess.run(None, {"src": x[None], "r1i": self.rec[0], "r2i": self.rec[1],
                                                    "r3i": self.rec[2], "r4i": self.rec[3], "downsample_ratio": self.ratio})
             pha = p[0, 0]

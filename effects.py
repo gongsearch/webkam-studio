@@ -1339,7 +1339,11 @@ GESTURE_HELP = {
 class Gestures:
     """Runs MediaPipe's gesture recognizer on its own thread (a few times a second) and triggers
     a reaction when a gesture is held steadily (~0.5 s). Needs the mediapipe package and
-    models/gesture_recognizer.task."""
+    models/gesture_recognizer.task. With no hand in view it looks only twice a second (most of
+    the time: a third of the work); a hand seen switches to the full rate for a while."""
+
+    IDLE_INTERVAL = 0.5          # seconds between looks with no hand in view
+    HAND_KEEP = 3.0              # full rate for this long after a hand was seen
 
     MODEL_URL = ("https://storage.googleapis.com/mediapipe-models/gesture_recognizer/"
                  "gesture_recognizer/float16/latest/gesture_recognizer.task")
@@ -1361,6 +1365,7 @@ class Gestures:
         self._last_fire = 0.0
         self._armed = True
         self.last_seen = None
+        self._hand_t = -1e9
         self.enabled = True
         threading.Thread(target=self._loop, name="gestures", daemon=True).start()
 
@@ -1404,7 +1409,10 @@ class Gestures:
             img = self.mp.Image(image_format=self.mp.ImageFormat.SRGB, data=cv2.cvtColor(small, cv2.COLOR_BGR2RGB))
             ts = max(ts + 1, int(t0 * 1000))
             try:
-                g = self._classify(self.rec.recognize_for_video(img, ts))
+                r = self.rec.recognize_for_video(img, ts)
+                if r.hand_landmarks:
+                    self._hand_t = t0
+                g = self._classify(r)
             except Exception as e:
                 self.log("gestures:", e)
                 g = None
@@ -1418,4 +1426,5 @@ class Gestures:
                 self._last_fire = time.monotonic()
                 self._armed = False
                 self.on_gesture(GESTURES[g])
-            time.sleep(max(0.0, self.interval - (time.monotonic() - t0)))
+            interval = self.interval if t0 - self._hand_t < self.HAND_KEEP else max(self.interval, self.IDLE_INTERVAL)
+            time.sleep(max(0.0, interval - (time.monotonic() - t0)))
