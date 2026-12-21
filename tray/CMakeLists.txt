@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 The WebKam Studio authors
 # SPDX-License-Identifier: GPL-3.0-or-later
 cmake_minimum_required(VERSION 3.20)
-project(webkam-studio-tray VERSION 0.1.1 LANGUAGES CXX)
+project(webkam-studio-tray VERSION 0.1.2 LANGUAGES CXX)
 
 set(QT_MIN_VERSION "6.6.0")
 set(KF_MIN_VERSION "6.0.0")
