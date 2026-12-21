@@ -53,7 +53,7 @@ sudo pacman -S cmake extra-cmake-modules qt6-base qt6-svg kstatusnotifieritem kg
 ## Installation
 
 ```bash
-git clone https://github.com/<you>/webkam-studio ~/webkam-studio
+git clone https://github.com/gongsearch/webkam-studio ~/webkam-studio
 cd ~/webkam-studio
 python -m venv --system-site-packages .venv      # system-site for python-gobject (GStreamer)
 .venv/bin/pip install -r requirements.txt
