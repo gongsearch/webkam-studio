@@ -200,15 +200,20 @@ class LowLight:
         self.prev = None
         self.active = False
         self._luma = None
+        self._n = 0
 
     def __call__(self, frame, mode, alpha=None):
         if mode == "off":
             self.prev, self.active = None, False
             return frame
         H, W = frame.shape[:2]
-        small = cv2.resize(frame, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
-        y = float(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).mean())
-        self._luma = y if self._luma is None else 0.9 * self._luma + 0.1 * y
+        # the brightness, every 4th frame (averaged over time anyway; the weight keeps the
+        # ~1/3 s it took when measured on every frame: 1 - 0.9**4)
+        self._n += 1
+        if self._luma is None or self._n % 4 == 0:
+            small = cv2.resize(frame, (W // 8, H // 8), interpolation=cv2.INTER_AREA)
+            y = float(cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).mean())
+            self._luma = y if self._luma is None else 0.66 * self._luma + 0.34 * y
         if mode == "auto":
             if self.active and self._luma > 95:
                 self.active = False

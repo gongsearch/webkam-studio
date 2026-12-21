@@ -241,7 +241,7 @@ def sink_description(a) -> str:
     return desc
 
 
-def sample_to_bgr(sample) -> np.ndarray:
+def sample_to_bgr(sample, lut: np.ndarray | None = None) -> np.ndarray:
     caps = sample.get_caps()
     try:
         info = GstVideo.VideoInfo.new_from_caps(caps)
@@ -255,7 +255,8 @@ def sample_to_bgr(sample) -> np.ndarray:
     try:
         w, h, stride = info.width, info.height, info.stride[0]
         arr = np.ndarray((h, w, 3), dtype=np.uint8, buffer=mi.data, strides=(stride, 3, 1))
-        return arr.copy()
+        # (with a colour table the lookup makes the copy: no second pass over the frame)
+        return arr.copy() if lut is None else cv2.LUT(arr, lut)
     finally:
         buf.unmap(mi)
 
@@ -305,7 +306,7 @@ class Source:
         sample = self.sink.emit("try-pull-sample", int(timeout_s * Gst.SECOND))
         if sample is None:
             return None
-        frame = sample_to_bgr(sample)
+        frame = sample_to_bgr(sample, self._color_lut())
         if getattr(self, "_controls_pending", False):
             # again once streaming: libcamera (PipeWire input) switches auto exposure back on
             # when it starts a stream; values set after that stay
@@ -316,8 +317,7 @@ class Source:
             # camera (a browser, a second reader): check now and then, re-apply if changed
             self._checked = time.monotonic()
             threading.Thread(target=self._verify_controls, daemon=True).start()
-        lut = self._color_lut()
-        return frame if lut is None else cv2.LUT(frame, lut)
+        return frame
 
     def _verify_controls(self):
         dev = self.a.device or default_v4l2_device()
@@ -1005,9 +1005,6 @@ class Segmenter:
         """Returns full-resolution alpha (float32, 1 = person)."""
         a, st = self.a, self.st
         st.frame_no += 1
-        sharp = cv2.resize(frame, self.ws, interpolation=cv2.INTER_AREA)
-        small = cv2.GaussianBlur(sharp, (0, 0), 1.0)
-        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
 
         # the net runs on a worker thread while the plate is aligned and compared here (both are
         # OpenCV calls that release the GIL). Alignment meanwhile uses the previous frame's net
@@ -1023,6 +1020,15 @@ class Segmenter:
                     self.light_net = False
             if self.light_net:
                 net = self.light_net
+        matting = self.mode == "ml" and getattr(net, "full_input", False)
+        if matting:
+            # the matting model takes the full frame and needs none of the small pictures below
+            # (made only when the light control or a preview asks for one: _MatteDebug)
+            sharp = small = gray = None
+        else:
+            sharp = cv2.resize(frame, self.ws, interpolation=cv2.INTER_AREA)
+            small = cv2.GaussianBlur(sharp, (0, 0), 1.0)
+            gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY).astype(np.float32)
         net_job = None
         if net is not None and not getattr(net, "full_input", False):
             self._heavy_job = None          # a matting run still in flight belongs to another model
@@ -1046,8 +1052,8 @@ class Segmenter:
             # first frame: the plate choice needs to know where the person is (otherwise the
             # person dominates the fit and a wrong desk height wins)
             self.ml = net_job.result()
-        if self.mode == "ml" and getattr(net, "full_input", False):
-            return self._matte_alpha(frame, small)
+        if matting:
+            return self._matte_alpha(frame)
         if self.mode == "ml":
             if net_job is not None:
                 self.ml = net_job.result()
@@ -1126,7 +1132,7 @@ class Segmenter:
         full = cv2.resize(alpha, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_LINEAR)
         return np.clip(full, 0, 1)
 
-    def _matte_alpha(self, frame, small):
+    def _matte_alpha(self, frame):
         """AI-only with a matting model (RVM): its matte already has soft, temporally stable edges,
         so it is used as it is - no thresholding, hole filling or guided filter, which would cut
         hair and soft edges back to a hard mask. Only stray specks away from the person are
@@ -1140,11 +1146,13 @@ class Segmenter:
         if st.alpha is not None and st.alpha.shape == alpha.shape:
             t = min(a.temporal, 0.25)
             alpha = t * st.alpha + (1 - t) * alpha
+        # (matte, keep and the blend stay within 0..1, and so does a bilinear resize of them: the
+        # clip is done here on the small mask, ~20x cheaper than on the full-size one)
+        alpha = np.clip(alpha, 0, 1, out=alpha)
         st.alpha = alpha
         st.fg_prev = binm
-        self.debug = {"small": small, "plate": small, "plate_p": None, "ml": matte, "fused": matte}
-        full = cv2.resize(alpha, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_LINEAR)
-        return np.clip(full, 0, 1)
+        self.debug = _MatteDebug(frame, self.ws, matte)
+        return cv2.resize(alpha, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_LINEAR)
 
     def _learn(self, small, d, ml, binm, fused, plate_idx, warp, good_frames, gain_field):
         """Runs on the learn thread. Returns (threshold target or None, plate update or None)."""
@@ -1385,6 +1393,22 @@ class Segmenter:
 # --------------------------------------------------------------------------------------------
 # Compositing
 # --------------------------------------------------------------------------------------------
+
+class _MatteDebug(dict):
+    """The segmenter's debug pictures in matting mode: the small picture (for the light control,
+    every third frame, and the plate preview) is made only when asked for."""
+
+    def __init__(self, frame, ws, matte):
+        super().__init__(plate_p=None, ml=matte, fused=matte)
+        self._frame, self._ws = frame, ws
+
+    def __missing__(self, key):
+        if key not in ("small", "plate"):
+            raise KeyError(key)
+        small = cv2.GaussianBlur(cv2.resize(self._frame, self._ws, interpolation=cv2.INTER_AREA), (0, 0), 1.0)
+        self["small"] = self["plate"] = small
+        return small
+
 
 def face_stats(small: np.ndarray, alpha: np.ndarray):
     """(luma, R/B) of the skin pixels in the head area of the detected person, or None."""

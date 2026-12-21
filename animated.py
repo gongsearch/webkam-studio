@@ -132,8 +132,11 @@ class Video(Player):
         # scale to a size that covers the output keeping the aspect ratio (the crop is a cheap
         # view in Python); with VA-API, colour conversion and scaling run on the GPU and only the
         # small frame is copied to the CPU (~1 core less than videoconvert/videoscale at 1080p)
-        # with a blur, a quarter-size frame is enough: blurred and scaled up on the CPU
-        self.div = 4 if blur_sigma >= 2 else 1
+        # with a blur, a quarter-size frame is enough: blurred and scaled up on the CPU (a light
+        # blur, 1..2: half size; the blur there is a little less, the two resizes soften too -
+        # mean difference to the full-size blur 0.5 of 255, ~4x cheaper)
+        self.div = 4 if blur_sigma >= 2 else 2 if blur_sigma >= 1 else 1
+        self.small_sigma = blur_sigma / 4 if self.div == 4 else (max(0.01, (blur_sigma / 2) ** 2 - 0.2)) ** 0.5
         self.tw, self.th = width // self.div, height // self.div
         sw, sh = self._cover_size(loc, self.tw, self.th)
         self.gpu = Gst.ElementFactory.find("vapostproc") is not None
@@ -192,7 +195,7 @@ class Video(Player):
             if img.shape[:2] != (self.th, self.tw):
                 img = cover_resize(img, self.tw, self.th)
             if self.div > 1:
-                img = cv2.GaussianBlur(img, (0, 0), self.sigma / self.div)
+                img = cv2.GaussianBlur(img, (0, 0), self.small_sigma)
                 img = cv2.resize(img, (self.w, self.h), interpolation=cv2.INTER_LINEAR)
             else:
                 img = soft_blur(img, self.sigma)
