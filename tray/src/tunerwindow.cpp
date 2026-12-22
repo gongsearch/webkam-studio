@@ -618,6 +618,50 @@ QLineEdit *TunerWindow::textBox(const QString &key, const QString &placeholder)
     return e;
 }
 
+// a button showing the colour (opens the colour dialog) and one that goes back to the default
+QWidget *TunerWindow::colourBox(const QString &key, const QString &title)
+{
+    auto *w = new QWidget;
+    auto *row = new QHBoxLayout(w);
+    row->setContentsMargins(0, 0, 0, 0);
+    auto *pick = new QPushButton;
+    pick->setToolTip(QStringLiteral("Choose another colour"));
+    auto *reset = new QPushButton(QIcon::fromTheme(QStringLiteral("edit-undo")), QStringLiteral("Default"));
+    auto show = [pick](const QString &name) {
+        const QColor c(name);
+        if (!c.isValid() || pick->text() == name) {
+            return;
+        }
+        QPixmap swatch(32, 16);
+        swatch.fill(c);
+        pick->setIconSize(swatch.size());
+        pick->setIcon(swatch);
+        pick->setText(name);
+    };
+    auto apply = [this, key, show](const QString &name) {
+        show(name);
+        send(key, name);
+        flush();
+    };
+    connect(pick, &QPushButton::clicked, this, [this, pick, title, apply] {
+        const QColor c = QColorDialog::getColor(QColor(pick->text()), this, title);
+        if (c.isValid()) {
+            apply(c.name());
+        }
+    });
+    connect(reset, &QPushButton::clicked, this, [this, key, apply] {
+        const QString def = m_client->state().value(QStringLiteral("defaults")).toObject().value(key).toString();
+        if (!def.isEmpty()) {
+            apply(def);
+        }
+    });
+    row->addWidget(pick);
+    row->addWidget(reset);
+    row->addStretch();
+    m_binds.append({key, [show](const QJsonValue &v) { show(v.toString()); }});
+    return w;
+}
+
 QWidget *TunerWindow::buildPresentingTab()
 {
     auto *page = new QWidget;
@@ -714,7 +758,9 @@ QWidget *TunerWindow::buildPresentingTab()
                           QStringLiteral("It slides in once and stays as long as the camera is on.")));
     lr->addStretch();
     lr->addWidget(show);
-    lg->addLayout(lr, 2, 0, 1, 2);
+    lg->addWidget(new QLabel(QStringLiteral("Line colour")), 2, 0);
+    lg->addWidget(colourBox(QStringLiteral("lower_third_color"), QStringLiteral("Colour of the line")), 2, 1);
+    lg->addLayout(lr, 3, 0, 1, 2);
     lg->setColumnStretch(1, 1);
     lay->addWidget(lBox);
     // recording

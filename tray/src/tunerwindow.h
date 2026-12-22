@@ -61,6 +61,7 @@ private:
     QCheckBox *boolBox(const QString &key, const QString &text, const QString &tip = QString());
     QComboBox *choiceBox(const QString &key, const QList<QPair<QString, QString>> &items);
     QLineEdit *textBox(const QString &key, const QString &placeholder);
+    QWidget *colourBox(const QString &key, const QString &title);
     QWidget *buildPresentingTab();
     QWidget *buildScenesTab();
     void updateScenes();

@@ -318,7 +318,8 @@ were the plates' strength - if a cup or headset flickers, go back to `segmenter 
   tray menu, a KDE shortcut, `React lower_third`, or `lower_third_auto = true` at every camera start.
   `lower_third_always = true` (tray: *Keep it shown*, tray menu *Keep my name shown*, also a
   shortcut and part of scenes) keeps it up the whole time: it slides in once and stays, name and
-  title changes apply at once, switched off it slides out.
+  title changes apply at once, switched off it slides out. `lower_third_color = "#28a0ff"` (tray:
+  *Line colour*, also part of scenes) is the colour of the line at its left.
 - **Presenter overlay** (`presenter = "large"` / `"small"`): your screen through KDE's screen
   sharing (the first time KDE asks which screen or window; the choice is remembered in
   `~/.cache/webkam-studio/screencast.token`, *Share another screen or window...* asks again).

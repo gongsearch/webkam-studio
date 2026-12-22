@@ -1189,6 +1189,7 @@ class Effects:
             if lt.done(lt_t):
                 self.lower_third = lt = None
             else:
+                lt.color = getattr(a, "lower_third_color", studio.LOWER_THIRD_COLOR)
                 lt.front(out, lt_t)
         k = self.brb.update(manual or choosing, float(getattr(a, "brb_auto", 0)), self.person_seen)
         if manual or self.brb.away:

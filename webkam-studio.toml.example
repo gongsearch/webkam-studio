@@ -35,6 +35,7 @@ mute_indicator = "top-left"
 # --- presenting ---
 # lower_third_name = "Your Name"     # default: the full name of your user account
 # lower_third_title = "Your title"
+lower_third_color = "#28a0ff"        # the line at the left
 lower_third_auto = true
 lower_third_always = false
 brb_text = "Be right back"

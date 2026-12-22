@@ -2942,6 +2942,8 @@ def build_parser() -> argparse.ArgumentParser:
         me = ""
     st.add_argument("--lower-third-name", default=me, help="name shown in the lower third")
     st.add_argument("--lower-third-title", default="", help="second line of the lower third (role, company)")
+    st.add_argument("--lower-third-color", default=studio.LOWER_THIRD_COLOR,
+                    help="colour of the line at the left of the lower third, #rrggbb")
     st.add_argument("--lower-third-auto", action=argparse.BooleanOptionalAction, default=False,
                     help="show the lower third each time the camera starts")
     st.add_argument("--lower-third-always", action=argparse.BooleanOptionalAction, default=False,
@@ -3153,6 +3155,7 @@ TUNABLES = {
     "switch_subtext": ("live", str, None),
     "lower_third_name": ("live", str, None),
     "lower_third_title": ("live", str, None),
+    "lower_third_color": ("live", str, None),
     "lower_third_auto": ("live", bool, None),
     "lower_third_always": ("live", bool, None),
     "lower_third_seconds": ("live", float, (2, 30)),
@@ -3222,6 +3225,8 @@ def check_value(key, value):
         raise ValueError(f"{key}: at most 80 characters")
     if isinstance(lim, list) and value not in lim:
         raise ValueError(f"{key}: {value!r} is not one of {', '.join(lim)}")
+    if key == "lower_third_color" and re.fullmatch(r"#[0-9a-fA-F]{6}", value) is None:
+        raise ValueError(f"{key}: expected a colour like {studio.LOWER_THIRD_COLOR}")
     if key == "replace" and value != "blur":
         if re.fullmatch(r"#[0-9a-fA-F]{6}", value) is None and not Path(find_replacement(value)).is_file():
             raise ValueError(f"no such image: {value}")
@@ -3238,7 +3243,8 @@ def check_value(key, value):
 SCENE_KEYS = ["replace", "image_blur", "blur", "portrait", "background_paused", "studio_light",
               "center_stage", "center_stage_zoom", "light_wrap", "low_light", "light_follow",
               "gestures", "presenter", "presenter_size", "bubble_size", "presenter_position",
-              "lower_third_auto", "lower_third_always", "lower_third_title", "soft_focus", "mute_indicator"]
+              "lower_third_auto", "lower_third_always", "lower_third_title", "lower_third_color",
+              "soft_focus", "mute_indicator"]
 SCENES_FILE = HERE / "scenes.toml"
 
 

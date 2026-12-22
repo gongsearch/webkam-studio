@@ -18,6 +18,7 @@ All sizes are for 720p and scaled to the frame height.
 from __future__ import annotations
 
 import math
+import re
 import time
 from functools import lru_cache
 
@@ -339,11 +340,23 @@ class Brb:
 # lower third
 # ---------------------------------------------------------------------------------------------
 
+LOWER_THIRD_COLOR = "#28a0ff"
+
+
+@lru_cache(maxsize=8)
+def hex_bgr(color, default=LOWER_THIRD_COLOR):
+    """"#rrggbb" -> (b, g, r); anything else (a typo in the config) gives the default."""
+    if not isinstance(color, str) or re.fullmatch(r"#[0-9a-fA-F]{6}", color) is None:
+        color = default
+    return int(color[5:7], 16), int(color[3:5], 16), int(color[1:3], 16)
+
+
 class LowerThird:
     """Name (and title) slide in from the left edge on a frosted bar, stay, slide out."""
 
     def __init__(self, name, title, duration=7.0):
         self.name, self.title, self.duration = name, title, duration
+        self.color = LOWER_THIRD_COLOR          # of the line at the left
         self.t0 = time.monotonic()
 
     def done(self, t):
@@ -367,7 +380,7 @@ class LowerThird:
         acc = int(5 * s)
         x0, y0 = int(x + int(12 * s)), int(y + bh * 0.22)
         if x0 + acc > 0:
-            cv2.rectangle(img, (max(0, x0), y0), (max(0, x0 + acc), int(y + bh * 0.78)), (255, 160, 40), -1, cv2.LINE_AA)
+            cv2.rectangle(img, (max(0, x0), y0), (max(0, x0 + acc), int(y + bh * 0.78)), hex_bgr(self.color), -1, cv2.LINE_AA)
         paste_bgra(img, sp, x + pad + int(8 * s), y + int(7 * s))
 
 
