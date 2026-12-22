@@ -1156,7 +1156,7 @@ class Segmenter:
         st.alpha = alpha
         st.fg_prev = binm
         self.debug = _MatteDebug(frame, self.ws, matte)
-        return cv2.resize(alpha, (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_LINEAR)
+        return cv2.resize(solid_core(alpha), (frame.shape[1], frame.shape[0]), interpolation=cv2.INTER_LINEAR)
 
     def _learn(self, small, d, ml, binm, fused, plate_idx, warp, good_frames, gain_field):
         """Runs on the learn thread. Returns (threshold target or None, plate update or None)."""
@@ -1397,6 +1397,22 @@ class Segmenter:
 # --------------------------------------------------------------------------------------------
 # Compositing
 # --------------------------------------------------------------------------------------------
+
+def solid_core(alpha: np.ndarray, thr: float = 0.35) -> np.ndarray:
+    """Make the inside of the person opaque: a matting model is unsure on large plain areas (crossed
+    arms in a dark sweater), and the background shines through. Only where everything within ~1/40
+    of the width is probably the person (> thr), so edges, hair and gaps (an arm on the hip) stay as
+    the model made them. Worked out at half size; returns a new mask."""
+    h, w = alpha.shape
+    small = cv2.resize(alpha, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
+    r = max(2, w // 80)
+    # (the body goes on below the picture: the bottom edge does not count as an edge)
+    body = cv2.copyMakeBorder((small > thr).astype(np.uint8), 0, 2 * r, 0, 0, cv2.BORDER_REPLICATE)
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+    core = cv2.erode(body, kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)[:h // 2]
+    core = cv2.GaussianBlur(core.astype(np.float32), (0, 0), r / 3)
+    return np.maximum(alpha, cv2.resize(core, (w, h), interpolation=cv2.INTER_LINEAR))
+
 
 class _MatteDebug(dict):
     """The segmenter's debug pictures in matting mode: the small picture (for the light control,
